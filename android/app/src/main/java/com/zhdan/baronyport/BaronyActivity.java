@@ -34,6 +34,13 @@ public final class BaronyActivity extends SDLActivity {
     private static final String EXPECTED_SOURCE_COMMIT =
             "962a5ce36d10207beef7d8673876e0cebf8e76e4";
     private static final String DATA_MANIFEST_NAME = ".barony-android-data.json";
+    // The pinned version, source commit and file hashes below exist only to
+    // prove that the deployed data is an untouched copy of an owned Barony
+    // 5.0.2 PC installation. A personal build that ships a modified full data
+    // archive (translation, retextures, rebalanced data) must not be rejected
+    // by those pins, so the structural checks stay and the integrity pins can
+    // be switched off here.
+    private static final boolean REQUIRE_OFFICIAL_DATA = false;
     private static final int STATE_MANIFEST_SCHEMA = 1;
     private static final String STATE_IMPORT_DIRECTORY = "barony-state-import";
     private static final String STATE_IMPORT_MANIFEST = "manifest.json";
@@ -400,6 +407,14 @@ public final class BaronyActivity extends SDLActivity {
                 return DataValidation.failure("missing_data",
                         "Required file is missing or empty: " + relativePath);
             }
+        }
+
+        if (!REQUIRE_OFFICIAL_DATA) {
+            // Modified or translated data is accepted: the required layout was
+            // verified above, the version/commit/hash pins are skipped.
+            Log.i(TAG, "BARONY_ANDROID_DATA_INTEGRITY_SKIPPED method="
+                    + deploymentMethod + " root=" + rootDirectory.getAbsolutePath());
+            return DataValidation.success();
         }
 
         File manifestFile = new File(rootDirectory, DATA_MANIFEST_NAME);
